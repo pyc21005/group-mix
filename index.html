@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Mixer Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .custom-checkbox:checked {
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <!-- Added ID 'main-card' and transition classes for smooth expansion -->
+    <div id="main-card" class="w-full max-w-2xl glass-card rounded-3xl shadow-2xl p-6 md:p-10 transition-all duration-700 ease-in-out">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight">Team Mixer <span class="text-indigo-600">Pro</span></h1>
+            <p class="text-slate-500 mt-2 font-medium">Smart, balanced group distribution</p>
+        </header>
+
+        <!-- Flex container to hold Left (Inputs) and Right (Results) columns -->
+        <div class="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
+            
+            <!-- LEFT COLUMN: INPUTS -->
+            <div id="input-section" class="w-full transition-all duration-500">
+                
+                <!-- Input Source Selection -->
+                <div class="flex bg-slate-100 p-1.5 rounded-2xl mb-8">
+                    <button onclick="switchMode('number')" id="tab-number" class="flex-1 py-2.5 text-sm font-bold rounded-xl transition-all bg-white text-indigo-600 shadow-sm">Counter</button>
+                    <button onclick="switchMode('names')" id="tab-names" class="flex-1 py-2.5 text-sm font-bold rounded-xl transition-all text-slate-500">Names</button>
+                    <button onclick="switchMode('csv')" id="tab-csv" class="flex-1 py-2.5 text-sm font-bold rounded-xl transition-all text-slate-500">CSV</button>
+                </div>
+
+                <!-- Dynamic Content Areas -->
+                <div id="panel-number" class="space-y-4">
+                    <input type="number" id="input-count" placeholder="How many people total?" class="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all">
+                </div>
+
+                <div id="panel-names" class="hidden space-y-4">
+                    <textarea id="input-names" rows="4" placeholder="Paste names here (one per line)..." class="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all"></textarea>
+                </div>
+
+                <div id="panel-csv" class="hidden space-y-6">
+                    <div class="relative group">
+                        <input type="file" id="csv-upload" accept=".csv" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div class="border-2 border-dashed border-slate-300 group-hover:border-indigo-500 rounded-2xl p-8 text-center transition-colors">
+                            <p class="text-slate-600 font-semibold" id="csv-status">Click to upload or drag CSV here</p>
+                        </div>
+                    </div>
+
+                    <div id="csv-settings" class="hidden bg-slate-50 rounded-2xl p-6 border border-slate-200 space-y-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Required Name Column</label>
+                            <select id="select-name-col" class="w-full bg-white px-4 py-3 rounded-xl border border-slate-200 outline-none focus:border-indigo-500 transition-all text-sm font-medium"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Balance By (Optional)</label>
+                            <div id="balance-options" class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grouping Logic -->
+                <div class="mt-8 pt-8 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-widest">Grouping Strategy</h3>
+                        <div class="flex bg-slate-100 p-1 rounded-lg">
+                            <button onclick="switchLogic('size')" id="logic-size" class="px-4 py-1.5 text-xs font-bold rounded-md bg-white text-indigo-600 shadow-sm transition-all">By Size</button>
+                            <button onclick="switchLogic('count')" id="logic-count" class="px-4 py-1.5 text-xs font-bold rounded-md text-slate-500 transition-all">By Count</button>
+                        </div>
+                    </div>
+                    <!-- Placeholder set by JS -->
+                    <input type="number" id="logic-val" class="w-full px-5 py-4 rounded-2xl border border-slate-200 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all mb-8">
+                    
+                    <button onclick="generate()" class="w-full bg-slate-900 hover:bg-indigo-600 text-white font-extrabold py-5 rounded-2xl shadow-xl shadow-indigo-200/50 transform active:scale-[0.98] transition-all">
+                        GENERATE GROUPS
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: RESULTS (Hidden initially) -->
+            <div id="results-container" class="hidden w-full lg:w-0 opacity-0 lg:opacity-100 transition-all duration-700 space-y-8 lg:border-l lg:border-slate-200 lg:pl-12">
+                
+                <!-- Export Box -->
+                <div id="export-box" class="hidden bg-indigo-50 border border-indigo-100 rounded-3xl p-6 md:p-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-indigo-900">Export Results</h3>
+                    </div>
+
+                    <!-- CSV Column Selection (Only visible in CSV mode) -->
+                    <div id="csv-export-options" class="hidden mb-6">
+                        <div class="flex justify-between items-center mb-3">
+                             <p class="text-indigo-600/70 text-sm font-medium">Include extra columns:</p>
+                             <button onclick="toggleAllExport()" class="bg-white/80 hover:bg-white px-3 py-1 rounded-lg text-xs font-bold text-indigo-700 transition-all">Toggle All</button>
+                        </div>
+                        <div id="export-columns-grid" class="grid grid-cols-2 gap-3"></div>
+                    </div>
+                    
+                    <div class="flex flex-col gap-3">
+                        <input type="text" id="export-filename" value="group_assignments" class="w-full px-4 py-3 rounded-xl border border-indigo-200 outline-none text-sm font-medium" placeholder="Filename (e.g. results)">
+                        <button onclick="downloadCSV()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3 rounded-xl text-sm transition-all shadow-lg shadow-indigo-200 whitespace-nowrap">Download CSV</button>
+                    </div>
+                </div>
+
+                <div id="groups-grid" class="grid grid-cols-1 gap-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'number';
+        let currentLogic = 'size';
+        let csvData = [];
+        let csvHeaders = [];
+        let generatedResults = [];
+
+        function switchMode(m) {
+            currentMode = m;
+            ['number', 'names', 'csv'].forEach(mode => {
+                document.getElementById(`panel-${mode}`).classList.toggle('hidden', mode !== m);
+                const btn = document.getElementById(`tab-${mode}`);
+                btn.className = mode === m ? "flex-1 py-2.5 text-sm font-bold rounded-xl transition-all bg-white text-indigo-600 shadow-sm" : "flex-1 py-2.5 text-sm font-bold rounded-xl transition-all text-slate-500";
+            });
+        }
+
+        function switchLogic(l) {
+            currentLogic = l;
+            ['size', 'count'].forEach(logic => {
+                const btn = document.getElementById(`logic-${logic}`);
+                btn.className = logic === l ? "px-4 py-1.5 text-xs font-bold rounded-md bg-white text-indigo-600 shadow-sm transition-all" : "px-4 py-1.5 text-xs font-bold rounded-md text-slate-500 transition-all";
+            });
+            
+            // Update placeholder text
+            const input = document.getElementById('logic-val');
+            if (l === 'size') {
+                input.placeholder = "Group Size";
+            } else {
+                input.placeholder = "Number of Groups";
+            }
+        }
+
+        document.getElementById('csv-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const text = event.target.result;
+                const rows = text.split(/\r?\n/).filter(r => r.trim());
+                if (rows.length < 1) return;
+                csvHeaders = rows[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+                csvData = rows.slice(1).map(row => {
+                    const values = row.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+                    let obj = {};
+                    csvHeaders.forEach((h, i) => obj[h] = values[i] || "");
+                    return obj;
+                });
+                document.getElementById('csv-status').innerText = `File: ${file.name} (${csvData.length} records)`;
+                populateCSVSelectors();
+                document.getElementById('csv-settings').classList.remove('hidden');
+            };
+            reader.readAsText(file);
+        });
+
+        function populateCSVSelectors() {
+            const nameSelect = document.getElementById('select-name-col');
+            nameSelect.innerHTML = csvHeaders.map(h => `<option value="${h}">${h}</option>`).join('');
+            nameSelect.onchange = renderExportOptions;
+
+            document.getElementById('balance-options').innerHTML = csvHeaders.map(h => `
+                <label class="flex items-center p-3 bg-white border border-slate-200 rounded-xl cursor-pointer">
+                    <input type="checkbox" value="${h}" class="custom-checkbox w-4 h-4 rounded text-indigo-600 mr-3">
+                    <span class="text-xs font-semibold text-slate-600 truncate">${h}</span>
+                </label>
+            `).join('');
+            
+            renderExportOptions();
+        }
+
+        function renderExportOptions() {
+            if (csvHeaders.length === 0) return;
+            const selectedNameCol = document.getElementById('select-name-col').value;
+            const exportHeaders = csvHeaders.filter(h => h !== selectedNameCol);
+            
+            document.getElementById('export-columns-grid').innerHTML = exportHeaders.map(h => `
+                <label class="flex items-center p-3 bg-white border border-indigo-100 rounded-xl cursor-pointer hover:border-indigo-400 transition-all">
+                    <input type="checkbox" value="${h}" class="export-check custom-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-0 mr-3">
+                    <span class="text-[11px] font-bold text-indigo-900 truncate">${h}</span>
+                </label>
+            `).join('');
+        }
+
+        function toggleAllExport() {
+            const checks = document.querySelectorAll('.export-check');
+            const anyUnchecked = Array.from(checks).some(c => !c.checked);
+            checks.forEach(c => c.checked = anyUnchecked);
+        }
+
+        function generate() {
+            let pool = [];
+            const val = parseInt(document.getElementById('logic-val').value);
+            if (!val || val < 1) return;
+
+            if (currentMode === 'number') {
+                const total = parseInt(document.getElementById('input-count').value);
+                if (!total) return;
+                pool = Array.from({length: total}, (_, i) => ({ name: `No.${i+1}`, key: 'default', row: {} }));
+            } else if (currentMode === 'names') {
+                const namesVal = document.getElementById('input-names').value;
+                if (!namesVal.trim()) return;
+                pool = namesVal.split('\n').filter(n => n.trim()).map(n => ({ name: n.trim(), key: 'default', row: {} }));
+            } else {
+                if (csvData.length === 0) return;
+                const nameCol = document.getElementById('select-name-col').value;
+                const balCols = Array.from(document.querySelectorAll('#balance-options input:checked')).map(i => i.value);
+                pool = csvData.map(r => ({
+                    name: r[nameCol],
+                    key: balCols.map(c => r[c]).join('|') || 'default',
+                    row: r
+                }));
+            }
+
+            if (!pool.length) return;
+
+            let numGroups;
+
+            // Updated Logic for "By Size"
+            if (currentLogic === 'size') {
+                const quotient = Math.floor(pool.length / val);
+                const remainder = pool.length % val;
+                
+                // If remainder is > 3/4 of group size AND > quotient, make new group
+                if (remainder > (0.75 * val) && remainder > quotient) {
+                    numGroups = quotient + 1;
+                } else {
+                    numGroups = quotient;
+                }
+                
+                if (numGroups < 1) numGroups = 1;
+            } else {
+                // Logic for "By Count"
+                numGroups = val;
+            }
+
+            // Safety cap
+            numGroups = Math.max(1, Math.min(numGroups, pool.length));
+
+            const groups = Array.from({length: numGroups}, () => []);
+            const strata = {};
+            pool.forEach(p => {
+                if (!strata[p.key]) strata[p.key] = [];
+                strata[p.key].push(p);
+            });
+
+            let gIdx = 0;
+            Object.keys(strata).sort(() => Math.random() - 0.5).forEach(k => {
+                strata[k].sort(() => Math.random() - 0.5).forEach(p => {
+                    groups[gIdx].push(p);
+                    gIdx = (gIdx + 1) % numGroups;
+                });
+            });
+
+            generatedResults = groups;
+            renderResults();
+        }
+
+        function renderResults() {
+            const grid = document.getElementById('groups-grid');
+            grid.innerHTML = '';
+            
+            // Adjust Card Layout for Split View
+            const mainCard = document.getElementById('main-card');
+            const inputSection = document.getElementById('input-section');
+            const resultsContainer = document.getElementById('results-container');
+
+            // Expand Card Width
+            mainCard.classList.replace('max-w-2xl', 'max-w-7xl');
+            
+            // Adjust Columns (Input 40%, Results 60% on desktop)
+            inputSection.classList.remove('w-full');
+            inputSection.classList.add('lg:w-5/12', 'w-full');
+            
+            resultsContainer.classList.remove('hidden', 'lg:w-0', 'opacity-0');
+            resultsContainer.classList.add('lg:w-7/12', 'w-full', 'opacity-100');
+
+            generatedResults.forEach((group, i) => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-2xl border border-slate-200 shadow-sm";
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-4 border-b border-slate-50 pb-3">
+                        <span class="font-extrabold text-slate-800 tracking-tight">GROUP ${i+1}</span>
+                        <span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2 py-1 rounded-lg uppercase">${group.length} pax</span>
+                    </div>
+                    <ul class="space-y-2">
+                        ${group.sort((a,b) => a.name.localeCompare(b.name, undefined, {numeric: true})).map(p => `
+                            <li class="flex items-center text-sm font-medium text-slate-600">
+                                <div class="w-1.5 h-1.5 rounded-full bg-indigo-400 mr-2"></div>
+                                ${p.name}
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Show export box for ALL modes
+            document.getElementById('export-box').classList.remove('hidden');
+            
+            // Only show extra column selection if in CSV mode
+            document.getElementById('csv-export-options').classList.toggle('hidden', currentMode !== 'csv');
+        }
+
+        function downloadCSV() {
+            let extraCols = [];
+            if (currentMode === 'csv') {
+                extraCols = Array.from(document.querySelectorAll('.export-check:checked')).map(c => c.value);
+            }
+            
+            const header = ["Group"];
+            if (extraCols.length === 0) {
+                header.push("Name");
+            }
+            extraCols.forEach(c => header.push(c));
+
+            let content = header.map(h => `"${h}"`).join(',') + '\n';
+            generatedResults.forEach((group, i) => {
+                group.forEach(person => {
+                    const row = [`Group ${i+1}`];
+                    if (extraCols.length === 0) {
+                        row.push(person.name);
+                    }
+                    extraCols.forEach(col => row.push(person.row[col] || ""));
+                    content += row.map(v => `"${v.toString().replace(/"/g, '""')}"`).join(',') + '\n';
+                });
+            });
+
+            const blob = new Blob([content], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${document.getElementById('export-filename').value || 'groups'}.csv`;
+            a.click();
+        }
+
+        // Initialize logic and placeholders
+        switchLogic('size');
+        switchMode('number');
+    </script>
+</body>
+</html>
